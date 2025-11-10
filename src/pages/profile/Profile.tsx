@@ -1,6 +1,12 @@
 import styled from "styled-components";
+import React, { useEffect } from "react";
 
 import ProfileHeader from "../../components/Profile/Header/ProfileHeader";
+import Article from "../../components/common/Article/Article";
+import { getPosts, lookUpUserProfile } from "../../store/ducks/profile/profileThunk";
+import { useAppDispatch } from "../../store/Hooks";
+import { useParams } from "react-router-dom";
+import { resetExtraPostPage } from "../../store/ducks/profile/profileSlice";
 
 const Layout = styled.main`
     display: flex;
@@ -28,6 +34,23 @@ const Layout = styled.main`
 `;
 
 const Profile = () => {
+    const { username } = useParams<{ username: string }>();
+    const dispatch = useAppDispatch();
+
+    useEffect(() => {
+        dispatch(lookUpUserProfile({ username: username ?? "" }));
+    }, [dispatch, username]);
+
+    // 게시글들을 가져와 줍니다.
+    useEffect(() => {
+        const getPost = async () => {
+            if( username !== undefined ) {
+                await dispatch(getPosts({ username: username }));
+            }
+        };
+        dispatch(resetExtraPostPage());
+        getPost();
+    }, [dispatch, username]);
 
     return (
         <Layout>

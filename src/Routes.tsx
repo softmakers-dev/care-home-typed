@@ -2,7 +2,7 @@ import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import RootLayout from "./pages/Root";
-import HomePage from "./pages/Home";
+import HomePage from "./pages/Home/Home";
 import ManagersPage from "./pages/main/Managers";
 import ClientsPage from "./pages/main/Clients";
 import CareGiversPage from "./pages/main/CareGivers";
@@ -11,6 +11,8 @@ import AuthenticationPage from "./pages/Authentication";
 import Profile from "./pages/profile/Profile";
 import { useAppSelector } from "./store/Hooks";
 import Edit from "./pages/Edit/Edit";
+import Direct from "./pages/Direct";
+import Paragraph from "./pages/Paragraph/Paragraph";
 
 
 // const oldRouter = createBrowserRouter([
@@ -63,6 +65,8 @@ const Router = () => {
                             <Route path='error' element={ <ErrorPage /> }/>
                             <Route path='accounts/edit' element={ <Edit /> } />
                             <Route path='profile/:username' element={ <Profile /> }/>
+                            <Route path='direct' element={ <Direct /> } />
+                            <Route path='p/:postId' element={ <Paragraph /> } />
                             <Route path='*' element={<Navigate to="/" replace />} />
                         </Route>
                     </Routes>

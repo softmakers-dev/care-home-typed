@@ -1,3 +1,4 @@
+import { modalActions } from "./modalSlice";
 import { RootState } from "../../store";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { authInfoActions } from "../auth/AuthInfoSlice";
@@ -18,6 +19,7 @@ export const getMiniProfile = createAsyncThunk<
 >(
     "modal/getMiniProfile",
     async (payload, { getState, dispatch, rejectWithValue }) => {
+
         const currentMinProfileState = getState().modal.miniProfile;
         if (currentMinProfileState?.memberUsername === payload.memberUsername)
             return {

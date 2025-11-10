@@ -164,6 +164,14 @@ declare module CommonType {
         hasStory: boolean;
     }
 
+    interface tmpUserType {
+        user_id: number;
+        userName: string;
+        name: string;
+        image: ImageInfo;
+        hasStory: boolean;
+    }
+
     interface searchResultType {
         dtype: "MEMBER" | "HASHTAG";
 
@@ -171,7 +179,7 @@ declare module CommonType {
         follwer?: boolean;
         following?: boolean;
         followingMemberFollow?: { memberUsername: string }[];
-        member?: memberType;
+        user?: tmpUserType;
 
         // HASHTAG
         name?: string;
@@ -333,6 +341,9 @@ declare module PostType {
         content: string;
         hashtagsOfContent: string[];
         member: CommonType.memberType;
+        userId: string;
+        userName: string;
+        imageUrl: string;
         mentionsOfContent: string[];
         repliesCount: number;
         replies?: CommentType[];
@@ -342,14 +353,17 @@ declare module PostType {
     interface ArticleProps {
         followingMemberUsernameLikedPost: null | string; // 내가 팔로우한 사람 중에서 이 글을 좋아한 사람 있으면 보내줌
         member: CommonType.memberType;
+        userId: number;
+        userName: string;
+        imageUrl: string;
         postBookmarkFlag: boolean; // 내가 북마크 했는지
         postCommentsCount: number;
-        postContent: string;
+        content: string;
         postId: number;
         postImages: CommonType.PostImageDTOProps[];
         postLikeFlag: boolean; // 내가 좋아요 했는지
         postLikesCount: number;
-        postUploadDate: string;
+        createdAt: string;
         hashtagsOfContent: string[];
         mentionsOfContent: string[];
         likeOptionFlag: boolean; // 업로드한 사람만 좋아요 및 좋아요한 사람 확인 가능
@@ -359,6 +373,8 @@ declare module PostType {
     }
 
     interface ArticleStateProps extends ArticleProps {
+        userName: string;
+        imageUrl: string;
         followLoading: boolean;
     }
 
@@ -373,6 +389,7 @@ declare module Profile {
         memberName: string;
         memberWebsite: string | null;
         memberImage: CommonType.ImageInfo;
+        memberImageUrl: string;
         memberIntroduce: string | null;
         memberPostsCount: number;
         memberFollowingsCount: number;
@@ -410,4 +427,94 @@ declare module Profile {
         | "block"
         | null;
     type currentCategoryType = "uploaded" | "tagged" | "saved";
+}
+
+declare module UploadType {
+    interface GrabbedPositionProps {
+        x: number;
+        y: number;
+    }
+
+    // 퍼센트 값으로 변경
+    interface TranslateProps {
+        translateX: number;
+        translateY: number;
+    }
+    interface FileDragAndDropProps {
+        imageRatio: number;
+        width: number;
+        height: number;
+        url: string;
+    }
+    interface FileCutProps extends TranslateProps {
+        grabbedPosition: GrabbedPositionProps;
+        scale: number;
+    }
+
+    interface EditType {
+        brightness: number;
+        contrast: number;
+        saturate: number;
+        // 온도
+        blur: number;
+        // backgroundBlur
+    }
+
+    interface HashtagType {
+        tagX: number;
+        tagY: number;
+        username: string;
+    }
+    interface ContentType {
+        newUrl: string;
+        alternativeText: string;
+        hashtags: HashtagType[];
+        blob: Blob | null;
+    }
+    interface FileProps
+        extends FileDragAndDropProps,
+            FileCutProps,
+            EditType,
+            ContentType {}
+    // type FileProps = FileDragAndDropProps & FileCutProps;
+
+    type RatioType = "original" | "square" | "thin" | "fat";
+    type StepType =
+        | "dragAndDrop"
+        | "cut"
+        | "edit"
+        | "content"
+        | "uploading"
+        | "complete";
+    type AdjustInputTextType = "밝기" | "대비" | "채도" | "흐리게";
+
+    type PurposeOfWarningModalType = "toDragAndDrop" | "cancelUpload";
+    interface UploadStateProps {
+        isUploading: boolean;
+        isGrabbing: boolean;
+        isWarningModalOn: boolean;
+        purposeOfWarningModal: PurposeOfWarningModalType;
+        step: StepType;
+        ratioMode: RatioType;
+        files: FileProps[];
+        currentIndex: number;
+        grabbedGalleryImgIndex: number | null;
+        grabbedGalleryImgNewIndex: number | null;
+        textareaValue: string;
+        isLikesAndViewsHidden: boolean;
+        isCommentBlocked: boolean;
+    }
+}
+
+declare module ParagraphType {
+    interface ReplyParentObjType {
+        id: number;
+        username: string;
+    }
+    interface ParagraphStateProps {
+        isDataFetching: boolean;
+        articleObj: PostType.LargerArticleStateProps;
+        recentPosts: Profile.PostType[];
+        replyParentObj: ReplyParentObjType | null;
+    }
 }

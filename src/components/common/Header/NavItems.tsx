@@ -1,20 +1,20 @@
 import { ReactComponent as Home } from "../../../assets/Svgs/home.svg";
 import { ReactComponent as HomeActive } from "../../../assets/Svgs/home-active.svg";
-
 import { ReactComponent as ManagersActive } from "../../../assets/Svgs/direct-active.svg";
-
 import { ReactComponent as ClientsActive } from "../../../assets/Svgs/new-article-active.svg";
-
 import { ReactComponent as CaregiversActive } from "../../../assets/Svgs/map-active.svg";
+import { ReactComponent as NewArticle } from "../../../assets/Svgs/new-article.svg";
+import { ReactComponent as NewArticleActive } from "../../../assets/Svgs/new-article-active.svg";
 
 import { NavLink } from "react-router-dom";
 import styled from "styled-components";
 import {useRef, useState} from "react";
 
 import SubNav from "./SubNav";
-
-import { useAppSelector } from "../../../store/Hooks";
+import { useAppDispatch, useAppSelector } from "../../../store/Hooks";
 import useOutsideClick from "../../../hooks/useOutsideClick";
+import { uploadActions } from "../../../store/ducks/upload/uploadSlice";
+import Upload from "./upload/Upload";
 
 const Container = styled.div`
     flex: 1 0 0%;
@@ -39,7 +39,7 @@ const NavItemWrapper = styled.div`
     }
 `;
 
-const AvatarWrapper = styled(NavItemWrapper)<{ isSubnavModalOn: boolean }>`
+const AvatarWrapper = styled(NavItemWrapper)<{ $isSubnavModalOn: boolean }>`
     .profile {
         cursor: pointer;
     }
@@ -51,7 +51,7 @@ const AvatarWrapper = styled(NavItemWrapper)<{ isSubnavModalOn: boolean }>`
         width: 28px;
         height: 28px;
         border: ${(props) =>
-    props.isSubnavModalOn ? `1px solid #262626` : `none`};
+    props.$isSubnavModalOn ? `1px solid #262626` : `none`};
         border-radius: 50%;
 
         img {
@@ -64,6 +64,8 @@ const AvatarWrapper = styled(NavItemWrapper)<{ isSubnavModalOn: boolean }>`
 
 const NavItems = () => {
     const [ isSubnavModalOn, setIsSubnavMoalOn ] = useState(false);
+    const dispatch = useAppDispatch();
+    const isUploading = useAppSelector(({ upload }) => upload.isUploading);
     const userInfo = useAppSelector((state) => state.authInfo.userInfo);
     const navContainerRef = useRef<HTMLDivElement | null>(null);
     const subModalControllerRef = useRef<HTMLDivElement | null>(null);
@@ -93,21 +95,44 @@ const NavItems = () => {
             path: "/caregivers",
             component: "보호사",
             activeComponent: <CaregiversActive />
-        }
+        },
+        {
+            id: "새 글 작성",
+            path: "/",
+            component: (
+                <NewArticle
+                    onClick={() => dispatch(uploadActions.startUpload())}
+                />
+            ),
+            activeComponent: (
+                <NewArticleActive
+                    onClick={() => dispatch(uploadActions.startUpload())}
+                />
+            ),
+        },
     ];
 
     return (
         <Container>
             <NavLitemContainer>
-                { navItems.map((navItem) => (
+                {isUploading && <Upload />}
+                {navItems.map((navItem) => (
                     <NavItemWrapper key={navItem.id}>
-                        <NavLink to={navItem.path}>
-                            {navItem.component}
-                        </NavLink>
+                        { navItem.id === "새 글 작성" ? (
+                            <div>
+                                {isUploading
+                                    ? navItem.activeComponent
+                                    : navItem.component}
+                            </div>
+                        ) : (
+                            <NavLink to={navItem.path}>
+                                {navItem.component}
+                            </NavLink>
+                        )}
                     </NavItemWrapper>
                 ))}
 
-                <AvatarWrapper isSubnavModalOn={isSubnavModalOn}>
+                <AvatarWrapper $isSubnavModalOn={isSubnavModalOn}>
                     <div
                         ref={subModalControllerRef}
                         onClick={() => {

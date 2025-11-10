@@ -3,7 +3,11 @@ import { authInfoReducer } from "./ducks/auth/AuthInfoSlice";
 import { editReducer } from "./ducks/edit/editSlice";
 import { modalReducer } from "./ducks/modal/modalSlice";
 import { homeReducer } from "./ducks/home/homeSlice";
-import {profileReducer} from "./ducks/profile/profileSlice";
+import { profileReducer } from "./ducks/profile/profileSlice";
+import { uploadReducer } from "./ducks/upload/uploadSlice";
+import { paragraphReducer } from "./ducks/paragraph/paragraphSlice";
+import { directReducer } from "./ducks/direct/DirectSlice";
+import {commonReducer} from "./ducks/common/commonSlice";
 
 export const store = configureStore({
    reducer: {
@@ -11,7 +15,11 @@ export const store = configureStore({
       edit: editReducer,
       modal: modalReducer,
       home: homeReducer,
-      profile: profileReducer
+      profile: profileReducer,
+      upload: uploadReducer,
+      paragraph: paragraphReducer,
+      direct: directReducer,
+      common: commonReducer
    },
    middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware({

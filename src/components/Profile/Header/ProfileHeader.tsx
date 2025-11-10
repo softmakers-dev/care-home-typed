@@ -1,12 +1,21 @@
+import { makeRoom } from "../../../store/ducks/direct/DirectThunk";
 import { selectModal } from "../../../store/ducks/profile/profileSlice";
 import { useAppDispatch, useAppSelector } from "../../../store/Hooks";
+import sprite from "../../../assets/Images/sprite5.png";
 import { ReactComponent as SettingSvg } from "../../../assets/Svgs/setting.svg";
 import { ReactComponent as ThreeDots } from "../../../assets/Svgs/threeDots.svg";
-import React  from "react";
-import { Link } from "react-router-dom";
-import styled from "styled-components";
+import Loading from "../../common/Loading";
+import BlockModal from "../../common/Modal/BlockModal";
+import { authorizedCustomAxios } from "../../../customAxios";
+import StoryCircle from "../../common/StoryCircle";
+import Button from "../../../styles/UI/Button";
+import ImageSprite from "../../common/ImageSprite";
 import SettingsModal from "../Modals/SettingsModal";
 import UserActionModal from "../Modals/UserActionModal";
+
+import React, { useState } from "react";
+import { Link, useParams, useNavigate } from "react-router-dom";
+import styled from "styled-components";
 
 interface ProfileHeaderContainerProps {
     me: boolean;
@@ -131,16 +140,42 @@ const ProfileHeaderContainer = styled.header<ProfileHeaderContainerProps>`
 
 interface ProfileHeaderProps {}
 
+const memberImage: CommonType.ImageProps = {
+    width: 24,
+    height: 12,
+    $position: `-553px -100px`,
+    $url: sprite,
+};
+
 const ProfileHeader = ({}: ProfileHeaderProps) => {
     const dispatch = useAppDispatch();
 
     const memberProfile = useAppSelector(
         (state) => state.profile.memberProfile as Profile.MemberProfileProps,
     );
+    const isLoading = useAppSelector((state) => state.direct.isLoading);
     const modal = useAppSelector((state) => state.profile.modal);
+
+    const { username } = useParams<{ username: string }>();
+    const navigate = useNavigate();
+
+    const sendMessageHandler = async () => {
+        if (typeof username === 'string') {
+            await dispatch( makeRoom({ usernames: [username] }) );
+        }
+        navigate(`/direct`);
+    };
 
     return (
         <ProfileHeaderContainer me={memberProfile?.me}>
+            <div className="profile-img">
+                <StoryCircle
+                    type="read" // 백엔드 소통 후 읽었는지 여부 확인
+                    avatarUrl={ memberProfile?.memberImageUrl }
+                    username={ memberProfile?.memberUsername }
+                    scale={ 2.5 }
+                />
+            </div>
             <section className="profile-content">
                 <div className="name-with-icon">
                     <h2 className="name">{memberProfile?.memberUsername}</h2>
@@ -156,7 +191,22 @@ const ProfileHeader = ({}: ProfileHeaderProps) => {
                             />
                         </>
                     ) : (
-                        <></>
+                        <>
+                            { (
+                                <div className={"following"}>
+                                    <button
+                                        className="dm-button"
+                                        onClick={sendMessageHandler}
+                                    >
+                                        {isLoading ? (
+                                            <Loading size={18} />
+                                        ) : (
+                                            <span>메시지 보내기</span>
+                                        )}
+                                    </button>
+                                </div>
+                            ) }
+                        </>
                     )}
                     <ThreeDots
                         onClick={() => {
@@ -186,6 +236,17 @@ const ProfileHeader = ({}: ProfileHeaderProps) => {
                         dispatch(selectModal(null));
                     }}
                 />
+            )}
+
+            {modal === "block" && (
+                <BlockModal
+                    onModalOn={() => {
+                        dispatch(selectModal("block"));
+                    }}
+                    onModalOff={() => {
+                        dispatch(selectModal(null));
+                    }}
+                 blockMemberUsername={username}/>
             )}
         </ProfileHeaderContainer>
     );

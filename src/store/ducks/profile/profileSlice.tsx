@@ -5,6 +5,7 @@ export interface InitialStateType {
     isLoading: boolean;
     memberProfile: Profile.MemberProfileProps | null;
     currentCategory: Profile.currentCategoryType;
+    extraPostPage: number;
     modal: Profile.modalType;
 }
 
@@ -12,6 +13,7 @@ const initialState: InitialStateType = {
     isLoading: false,
     memberProfile: null,
     currentCategory: "uploaded",
+    extraPostPage: 0,
     modal: null,
 };
 
@@ -21,6 +23,12 @@ const profileSlice = createSlice({
     reducers: {
         selectModal: (state, action: PayloadAction<Profile.modalType>) => {
             state.modal = action.payload;
+        },
+        increaseExtraPostPage: (state) => {
+            state.extraPostPage++;
+        },
+        resetExtraPostPage: (state) => {
+            state.extraPostPage = 0;
         },
     },
     extraReducers: (build) => {
@@ -40,6 +48,8 @@ const profileSlice = createSlice({
 
 export const {
     selectModal,
+    increaseExtraPostPage,
+    resetExtraPostPage
 } = profileSlice.actions;
 
 export const profileReducer = profileSlice.reducer;

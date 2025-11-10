@@ -27,10 +27,10 @@ const StyledPositionedModal = styled(Card)<PositionedModal>`
 interface StyledBackDropProps {
     width?: number;
     height?: number;
-    maxWidth?: number;
-    maxHeight?: number;
-    minWidth?: number;
-    minHeight?: number;
+    $maxWidth?: number;
+    $maxHeight?: number;
+    $minWidth?: number;
+    $minHeight?: number;
 }
 
 const StyledBackDrop = styled.div<StyledBackDropProps>`
@@ -56,13 +56,13 @@ const StyledBackDrop = styled.div<StyledBackDropProps>`
         width: ${(props) => (props.width ? props.width : 400)}px;
         height: ${(props) => (props.height ? props.height + "px" : "auto")};
         max-width: ${(props) =>
-    props.maxWidth ? props.maxWidth + "px" : "none"};
+    props.$maxWidth ? props.$maxWidth + "px" : "none"};
         min-width: ${(props) =>
-    props.minWidth ? props.minWidth + "px" : "none"};
+    props.$minWidth ? props.$minWidth + "px" : "none"};
         max-height: ${(props) =>
-    props.maxHeight ? props.maxHeight + "px" : "none"};
+    props.$maxHeight ? props.$maxHeight + "px" : "none"};
         min-height: ${(props) =>
-    props.minHeight ? props.minHeight + "px" : "none"};
+    props.$minHeight ? props.$minHeight + "px" : "none"};
         margin: 20px;
         @keyframes popModal {
             0% {
@@ -93,7 +93,7 @@ interface ModalProps {
     maxHeight?: number;
     minWidth?: number;
     minHeight?: number;
-    isArticle?: boolean;
+    $isArticle?: boolean;
 }
 
 const ModalCard = ({
@@ -109,7 +109,7 @@ const ModalCard = ({
    maxHeight,
    minHeight,
    minWidth,
-   isArticle = false,
+   $isArticle = false,
 }: ModalProps) => {
 
     // const modalRef = useRef() as React.MutableRefObject<HTMLDivElement>;
@@ -151,16 +151,16 @@ const ModalCard = ({
                 onClick={onModalOff}
                 width={width}
                 height={height}
-                maxWidth={maxWidth}
-                maxHeight={maxHeight}
-                minWidth={minWidth}
-                minHeight={minHeight}
+                $maxWidth={maxWidth}
+                $maxHeight={maxHeight}
+                $minWidth={minWidth}
+                $minHeight={minHeight}
             >
                 {isWithCancelBtn && <Cancel onClick={onModalOff} />}
                 <Card
                     onClick={(event) => event.stopPropagation()}
                     radius={12}
-                    isArticle={isArticle}
+                    $isArticle={$isArticle}
                 >
                     {children}
                 </Card>
